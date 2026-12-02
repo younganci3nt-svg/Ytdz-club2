@@ -1,0 +1,293 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10051f">
+<title>Ytd'z Gam3rz Hav3n</title>
+<style>
+:root {
+  --purple: #a855f7;
+  --pink: #ec4899;
+  --dark: #10051f;
+  --panel: #211034;
+  --white: #f8efff;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--dark);
+  color: var(--white);
+  font-family: Arial, sans-serif;
+}
+.hero {
+  min-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 35px 20px;
+  background:
+    radial-gradient(ellipse at 20% 20%, #7925aa88, transparent 45%),
+    radial-gradient(ellipse at 80% 70%, #bd268c66, transparent 45%),
+    linear-gradient(145deg, #10051f, #28103d, #090313);
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    125deg, transparent 0 45px, #ffffff08 46px 48px
+  );
+  pointer-events: none;
+}
+.logo {
+  font-size: clamp(2.4rem, 8vw, 5.5rem);
+  line-height: 1.05;
+  font-weight: 1000;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: white;
+  text-shadow: 0 0 8px #fff, 0 0 22px var(--purple),
+               0 0 45px var(--pink);
+  position: relative;
+}
+.tagline {
+  color: #e9caff;
+  font-size: 1.1rem;
+  letter-spacing: 3px;
+  margin: 22px 0 30px;
+}
+.enter {
+  display: inline-block;
+  padding: 16px 38px;
+  border: 2px solid #e9caff;
+  border-radius: 40px;
+  color: white;
+  background: #8b27c9;
+  font-weight: bold;
+  text-decoration: none;
+  box-shadow: 0 0 12px var(--purple), 0 0 30px var(--pink);
+  transition: .2s;
+}
+.enter:hover {
+  transform: scale(1.07);
+  background: #b43cf4;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px 12px;
+  background: #160a24;
+  border-top: 1px solid #7838a5;
+  border-bottom: 1px solid #7838a5;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+nav a {
+  color: #f1d9ff;
+  text-decoration: none;
+  font-size: .9rem;
+  font-weight: bold;
+  padding: 9px 13px;
+}
+nav a:hover { color: #e879f9; }
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px;
+}
+section { padding: 48px 0; }
+h2 {
+  text-align: center;
+  font-size: 2rem;
+  color: #e9b7ff;
+  text-shadow: 0 0 12px #a855f7;
+}
+.intro {
+  text-align: center;
+  color: #d8c5e7;
+  line-height: 1.7;
+  max-width: 700px;
+  margin: 0 auto 25px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+}
+.card {
+  background: linear-gradient(145deg, #301447, #1a0c29);
+  border: 1px solid #843db5;
+  border-radius: 17px;
+  padding: 24px;
+  box-shadow: 0 0 15px #7e22ce33;
+  transition: .2s;
+}
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0 22px #a855f766;
+}
+.card h3 { color: #e9b7ff; margin-top: 0; }
+.card p { color: #d4c2df; line-height: 1.6; }
+.game-icon { font-size: 2.5rem; margin-bottom: 12px; }
+.action {
+  display: inline-block;
+  margin-top: 8px;
+  color: white;
+  background: #7625ad;
+  border: 1px solid #d8a4ff;
+  border-radius: 25px;
+  padding: 10px 16px;
+  text-decoration: none;
+  font-weight: bold;
+}
+.action:hover { background: #a43cdb; }
+.notice {
+  border-left: 4px solid var(--pink);
+  background: #29113b;
+  padding: 15px;
+  color: #e5d3f1;
+  line-height: 1.6;
+  border-radius: 8px;
+}
+footer {
+  text-align: center;
+  padding: 30px 15px;
+  background: #090311;
+  color: #bda6ce;
+  border-top: 1px solid #7436a0;
+}
+footer strong { color: #e9b7ff; }
+</style>
+</head>
+<body>
+
+<header class="hero" id="home">
+  <div class="logo">Ytd'z<br>Gam3rz Hav3n</div>
+  <p class="tagline">ONE COMMUNITY. ALL GAMERS. ALL LEVELS.</p>
+  <a class="enter" href="#community">ENTER THE HAV3N</a>
+</header>
+
+<nav>
+  <a href="#home">HOME</a>
+  <a href="#community">COMMUNITY</a>
+  <a href="#creators">CREATOR ZONE</a>
+  <a href="#games">GAMES</a>
+  <a href="#streams">STREAM & SHARE</a>
+</nav>
+
+<main>
+  <section id="community">
+    <h2>🎮 The Gaming Community</h2>
+    <p class="intro">
+      Welcome to the Hav3n! Connect with gamers, discover new creators,
+      share your gameplay, and build your place in the community.
+    </p>
+    <div class="cards">
+      <article class="card">
+        <div class="game-icon">💬</div>
+        <h3>Community Chat</h3>
+        <p>A place for gamers to meet, talk games, share tips, and connect.</p>
+        <span class="action">Coming Soon</span>
+      </article>
+      <article class="card">
+        <div class="game-icon">🏆</div>
+        <h3>Gaming Community</h3>
+        <p>Show your skills, find gaming partners, and represent your favorite games.</p>
+        <span class="action">Join the Movement</span>
+      </article>
+    </div>
+  </section>
+
+  <section id="creators">
+    <h2>⭐ Creator Zone</h2>
+    <p class="intro">
+      Your gaming identity deserves a place to shine. Build a public gamer
+      profile, showcase your favorite games, and share your creator links.
+    </p>
+    <div class="cards">
+      <article class="card">
+        <div class="game-icon">👤</div>
+        <h3>Gamer Profiles</h3>
+        <p>Give your gaming identity a home with a profile and game collection.</p>
+      </article>
+      <article class="card">
+        <div class="game-icon">🎥</div>
+        <h3>Creator Showcase</h3>
+        <p>Show off your gameplay videos, creator content, and channel links.</p>
+      </article>
+      <article class="card">
+        <div class="game-icon">🌟</div>
+        <h3>Creator Spotlight</h3>
+        <p>Discover community creators and the content they bring to the Hav3n.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="games">
+    <h2>🔥 Game Showcase</h2>
+    <p class="intro">
+      The games that bring us together. More community favorites will be added!
+    </p>
+    <div class="cards">
+      <article class="card">
+        <div class="game-icon">🥊</div>
+        <h3>Mortal Kombat Trilogy</h3>
+        <p>Fatalities, classic fighters, and legendary battles.</p>
+      </article>
+      <article class="card">
+        <div class="game-icon">🏈</div>
+        <h3>Madden 24</h3>
+        <p>Football matchups, big plays, and gaming highlights.</p>
+      </article>
+      <article class="card">
+        <div class="game-icon">🐉</div>
+        <h3>Diablo 4</h3>
+        <p>Explore, battle, and share your adventures.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="streams">
+    <h2>📡 Stream & Share</h2>
+    <p class="intro">
+      Bring your gaming content to the community. Share your creator channels
+      and help others discover your streams.
+    </p>
+    <div class="cards">
+      <article class="card">
+        <div class="game-icon">▶️</div>
+        <h3>YouTube</h3>
+        <p>Showcase gameplay videos and creator channels.</p>
+      </article>
+      <article class="card">
+        <div class="game-icon">📱</div>
+        <h3>Social Streaming</h3>
+        <p>Connect your Facebook, TikTok, and Instagram creator pages.</p>
+      </article>
+    </div>
+    <p class="notice">
+      Creator accounts, public chat, video uploads, and live-stream
+      integrations are planned features. They will be activated as we
+      connect the site's account system and backend services.
+    </p>
+  </section>
+</main>
+
+<footer>
+  <strong>Ytd'z Entertainment Productions</strong>
+  <p>Ytd'z Gam3rz Hav3n · Built for the gaming community 💜</p>
+</footer>
+
+</body>
+    </html>
+    
