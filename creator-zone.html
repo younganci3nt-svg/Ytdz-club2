@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ytd'z Gam3rz Hav3n | Creator Zone</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:20px;
+  font-family:Arial,sans-serif;
+  color:white;
+  background:radial-gradient(circle at top,#492078,#10051c 65%);
+}
+.container{max-width:850px;margin:auto}
+h1{text-align:center;color:#d9a4ff;text-shadow:0 0 15px #a020f0}
+.subtitle{text-align:center;color:#ddd}
+.card{
+  background:#1b1029;
+  border:1px solid #8d45c5;
+  border-radius:15px;
+  padding:20px;
+  margin:20px 0;
+  box-shadow:0 0 15px #4c1670;
+}
+label{display:block;margin-top:15px;color:#e3c5ff}
+input,textarea,select{
+  width:100%;padding:12px;margin-top:7px;
+  border-radius:8px;border:1px solid #7945a5;
+  background:#10091a;color:white;font-size:16px;
+}
+textarea{min-height:90px}
+button{
+  padding:12px 18px;margin:15px 8px 0 0;
+  border:0;border-radius:8px;
+  background:#9d36df;color:white;
+  font-weight:bold;font-size:15px;
+}
+button:hover{background:#bd70f1}
+.preview{
+  border:1px solid #a65be0;
+  border-radius:12px;padding:18px;
+  background:#10091a;
+}
+.notice{font-size:13px;color:#c9b4d9;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>🎮 Ytd'z Gam3rz Hav3n</h1>
+<p class="subtitle">CREATOR ZONE — Build Your Gamer Profile</p>
+
+<div class="card">
+<h2>Create Your Profile</h2>
+<p>Show the community who you are and what you play!</p>
+
+<label>Gamer Display Name</label>
+<input id="gamerName" placeholder="Enter your gamer name">
+
+<label>Gaming Platform</label>
+<select id="platform">
+<option>Choose your platform</option>
+<option>PlayStation</option>
+<option>Xbox</option>
+<option>PC</option>
+<option>Nintendo</option>
+<option>Mobile</option>
+<option>Multiple Platforms</option>
+</select>
+
+<label>About Me</label>
+<textarea id="bio" placeholder="Tell the community about yourself..."></textarea>
+
+<label>Favorite Games</label>
+<input id="games" placeholder="Example: Mortal Kombat, Madden 24, Diablo 4">
+
+<label>YouTube Link</label>
+<input id="youtube" placeholder="Your YouTube channel link">
+
+<label>Twitch Link</label>
+<input id="twitch" placeholder="Your Twitch channel link">
+
+<label>Other Creator or Social Link</label>
+<input id="social" placeholder="Your other link">
+
+<button onclick="updatePreview()">Preview Profile</button>
+<button onclick="saveProfile()">Save Draft</button>
+<button onclick="clearProfile()">Clear</button>
+</div>
+
+<div class="card">
+<h2>🔥 Profile Preview</h2>
+<div class="preview">
+<h2 id="previewName">Your Gamer Name</h2>
+<p id="previewPlatform">Gaming Platform</p>
+<p id="previewBio">Your bio will appear here.</p>
+<p><strong>Favorite Games:</strong> <span id="previewGames">Not added yet</span></p>
+<div id="previewLinks"></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Community Creator Zone</h2>
+<p class="notice">
+Your profile draft is saved only on this device. Public accounts,
+shared profiles, and creator submissions are not active yet.
+Creator content will require administrator approval when those
+community features are connected.
+</p>
+</div>
+
+</div>
+
+<script>
+function updatePreview(){
+ const name=document.getElementById("gamerName").value.trim();
+ const platform=document.getElementById("platform").value;
+ const bio=document.getElementById("bio").value.trim();
+ const games=document.getElementById("games").value.trim();
+
+ document.getElementById("previewName").textContent=name||"Your Gamer Name";
+ document.getElementById("previewPlatform").textContent=platform;
+ document.getElementById("previewBio").textContent=bio||"Your bio will appear here.";
+ document.getElementById("previewGames").textContent=games||"Not added yet";
+
+ const links=["youtube","twitch","social"];
+ const labels=["YouTube","Twitch","Creator/Social"];
+ const output=document.getElementById("previewLinks");
+ output.textContent="";
+ links.forEach((id,i)=>{
+  const value=document.getElementById(id).value.trim();
+  if(value){
+   const p=document.createElement("p");
+   p.textContent=labels[i]+": "+value;
+   output.appendChild(p);
+  }
+ });
+}
+
+function saveProfile(){
+ const ids=["gamerName","platform","bio","games","youtube","twitch","social"];
+ const profile={};
+ ids.forEach(id=>profile[id]=document.getElementById(id).value);
+ localStorage.setItem("ytdzCreatorDraft",JSON.stringify(profile));
+ updatePreview();
+ alert("Your profile draft has been saved on this device!");
+}
+
+function clearProfile(){
+ if(!confirm("Clear your profile draft?"))return;
+ ["gamerName","bio","games","youtube","twitch","social"].forEach(id=>{
+  document.getElementById(id).value="";
+ });
+ document.getElementById("platform").selectedIndex=0;
+ localStorage.removeItem("ytdzCreatorDraft");
+ updatePreview();
+}
+
+window.onload=function(){
+ const saved=localStorage.getItem("ytdzCreatorDraft");
+ if(saved){
+  const profile=JSON.parse(saved);
+  Object.keys(profile).forEach(id=>{
+   const field=document.getElementById(id);
+   if(field)field.value=profile[id];
+  });
+  updatePreview();
+ }
+};
+</script>
+</body>
+</html>
