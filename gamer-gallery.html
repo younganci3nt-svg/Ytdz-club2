@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ytd'z Gam3rz Hav3n | Gamer Gallery</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;
+ font-family:Arial,sans-serif;color:white;
+ background:radial-gradient(circle at top,#54217c,#10051c 70%);
+}
+.container{max-width:1000px;margin:auto}
+h1{text-align:center;color:#e2b5ff;text-shadow:0 0 18px #a020f0}
+.intro{text-align:center;color:#ddc9eb;line-height:1.6}
+.search{
+ width:100%;padding:14px;margin:20px 0;
+ border:1px solid #a855f7;border-radius:10px;
+ background:#170b25;color:white;font-size:16px;
+}
+.gallery{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+ gap:18px;margin-top:25px;
+}
+.profile{
+ background:linear-gradient(145deg,#35164d,#190c27);
+ border:1px solid #a855f7;border-radius:16px;
+ padding:22px;box-shadow:0 0 16px #7e22ce44;
+}
+.profile h2{color:#e6baff;margin-top:0}
+.platform{color:#d9a4ff;font-weight:bold}
+.games{color:#e2d3ec;line-height:1.6}
+.tag{
+ display:inline-block;background:#7625ad;
+ border-radius:20px;padding:6px 10px;
+ font-size:12px;margin-top:8px;
+}
+a{color:#f0c5ff}
+.notice{
+ margin-top:30px;padding:16px;
+ border-left:4px solid #ec4899;
+ background:#29113b;border-radius:8px;
+ color:#e5d3f1;line-height:1.6;
+}
+.back{
+ display:inline-block;margin-top:20px;
+ padding:12px 18px;background:#8b27c9;
+ border-radius:25px;color:white;
+ text-decoration:none;font-weight:bold;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>🎮 Gamer Profile Gallery</h1>
+<p class="intro">
+Welcome to the Hav3n's gamer directory!
+Discover the players, platforms, and games that make our community.
+</p>
+
+<input class="search" id="search"
+placeholder="🔎 Search gamer names, platforms, or games..."
+oninput="filterProfiles()">
+
+<div class="gallery" id="gallery">
+
+<article class="profile">
+<h2>Shadow Fighter</h2>
+<p class="platform">🎮 PlayStation</p>
+<p class="games"><strong>Favorite Games:</strong><br>
+Mortal Kombat Trilogy, Madden 24</p>
+<span class="tag">Sample Profile</span>
+</article>
+
+<article class="profile">
+<h2>Dark Knight 24</h2>
+<p class="platform">🖥️ PC</p>
+<p class="games"><strong>Favorite Games:</strong><br>
+Diablo 4, Action RPGs</p>
+<span class="tag">Sample Profile</span>
+</article>
+
+<article class="profile">
+<h2>Game Boss</h2>
+<p class="platform">🎮 Xbox</p>
+<p class="games"><strong>Favorite Games:</strong><br>
+Madden 24, Sports Games</p>
+<span class="tag">Sample Profile</span>
+</article>
+
+</div>
+
+<div class="notice">
+<strong>Community Notice:</strong><br>
+These are demonstration profiles, not real registered members.
+Member profiles will appear here after our account system is
+connected and submissions receive administrator approval.
+</div>
+
+<div style="text-align:center">
+<a class="back" href="index.html">← Back to the Hav3n</a>
+</div>
+
+</div>
+
+<script>
+function filterProfiles(){
+ const query=document.getElementById("search").value.toLowerCase();
+ document.querySelectorAll(".profile").forEach(profile=>{
+  profile.style.display=
+   profile.textContent.toLowerCase().includes(query)?"block":"none";
+ });
+}
+</script>
+</body>
+</html>
