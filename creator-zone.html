@@ -276,5 +276,101 @@ document.querySelectorAll("button")[2].addEventListener("click", function() {
 });
 </script>
 
+<script>
+const SUPABASE_URL = "https://gpnlsfdplntupxqfkcal.supabase.co";
+const SUPABASE_KEY = "sb_publishable_CKFN6VtIHvgL5tOCGeU16A_SAXDCdik";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const emailInput = document.getElementById("memberEmail");
+const passwordInput = document.getElementById("memberPassword");
+const authMessage = document.getElementById("authMessage");
+
+function showAuthMessage(message) {
+  authMessage.textContent = message;
+}
+
+async function ensureGamerProfile(user) {
+  const { data, error } = await supabaseClient
+    .from("profiles")
+    .select("id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  if (!data) {
+    const username =
+      document.getElementById("gamerName")?.value.trim()
+      || user.email.split("@")[0];
+
+    const { error: insertError } = await supabaseClient
+      .from("profiles")
+      .insert({
+        user_id: user.id,
+        username: username
+      });
+
+    if (insertError) throw insertError;
+  }
+}
+
+document.getElementById("registerBtn").onclick = async () => {
+  const { data, error } = await supabaseClient.auth.signUp({
+    email: emailInput.value.trim(),
+    password: passwordInput.value
+  });
+
+  if (error) {
+    showAuthMessage(error.message);
+    return;
+  }
+
+  showAuthMessage(
+    data.session
+      ? "Welcome to the Hav3n! Account created."
+      : "Account created! Check your email to confirm registration, then log in."
+  );
+};
+
+document.getElementById("loginBtn").onclick = async () => {
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email: emailInput.value.trim(),
+    password: passwordInput.value
+  });
+
+  if (error) {
+    showAuthMessage(error.message);
+    return;
+  }
+
+  try {
+    await ensureGamerProfile(data.user);
+    showAuthMessage("Welcome back to Ytd'z Gam3rz Hav3n!");
+  } catch (err) {
+    showAuthMessage("Login succeeded, but profile setup needs attention: " + err.message);
+  }
+};
+
+document.getElementById("logoutBtn").onclick = async () => {
+  const { error } = await supabaseClient.auth.signOut();
+  showAuthMessage(error ? error.message : "You have logged out.");
+};
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  document.getElementById("logoutBtn").style.display =
+    session ? "inline-block" : "none";
+
+  document.getElementById("loginBtn").style.display =
+    session ? "none" : "inline-block";
+
+  document.getElementById("registerBtn").style.display =
+    session ? "none" : "inline-block";
+});
+</script>
+  
 </body>
 </html>
