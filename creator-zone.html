@@ -171,13 +171,63 @@ function updatePreview(){
  });
 }
 
-function saveProfile(){
- const ids=["gamerName","platform","bio","games","youtube","twitch","social"];
- const profile={};
- ids.forEach(id=>profile[id]=document.getElementById(id).value);
- localStorage.setItem("ytdzCreatorDraft",JSON.stringify(profile));
- updatePreview();
- alert("Your profile draft has been saved on this device!");
+async function saveProfile(){
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    alert("Please log in before saving your gamer profile.");
+    return;
+  }
+
+  const profile = {
+    user_id: user.id,
+    username: document.getElementById("gamerName").value.trim(),
+    platform: document.getElementById("platform").value,
+    bio: document.getElementById("bio").value.trim(),
+    favorite_games: document.getElementById("games").value.trim(),
+    youtube_url: document.getElementById("youtube").value.trim(),
+    twitch_url: document.getElementById("twitch").value.trim(),
+    other_link: document.getElementById("social").value.trim()
+  };
+
+  const { data: existing, error: lookupError } =
+    await supabaseClient
+      .from("profiles")
+      .select("id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+  if (lookupError) {
+    alert("Profile lookup failed: " + lookupError.message);
+    return;
+  }
+
+  let result;
+
+  if (existing) {
+    result = await supabaseClient
+      .from("profiles")
+      .update(profile)
+      .eq("user_id", user.id);
+  } else {
+    result = await supabaseClient
+      .from("profiles")
+      .insert({
+        ...profile,
+        approval_status: "pending"
+      });
+  }
+
+  if (result.error) {
+    alert("Could not save profile: " + result.error.message);
+    return;
+  }
+
+  localStorage.setItem("ytdzCreatorDraft", JSON.stringify(profile));
+  updatePreview();
+
+  alert("Your gamer profile has been saved successfully!");
 }
 
 function clearProfile(){
