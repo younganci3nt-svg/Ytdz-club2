@@ -318,10 +318,15 @@ async function ensureGamerProfile(user) {
   }
 }
 
+
 document.getElementById("registerBtn").onclick = async () => {
   const { data, error } = await supabaseClient.auth.signUp({
     email: emailInput.value.trim(),
-    password: passwordInput.value
+    password: passwordInput.value,
+    options: {
+      emailRedirectTo:
+        "https://younganci3nt-svg.github.io/Ytdz-club2/creator-zone.html"
+    }
   });
 
   if (error) {
@@ -332,15 +337,16 @@ document.getElementById("registerBtn").onclick = async () => {
   showAuthMessage(
     data.session
       ? "Welcome to the Hav3n! Account created."
-      : "Account created! Check your email to confirm registration, then log in."
+      : "Account created! Check your email to confirm registration."
   );
 };
-
+  
 document.getElementById("loginBtn").onclick = async () => {
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email: emailInput.value.trim(),
-    password: passwordInput.value
-  });
+  const { data, error } =
+    await supabaseClient.auth.signInWithPassword({
+      email: emailInput.value.trim(),
+      password: passwordInput.value
+    });
 
   if (error) {
     showAuthMessage(error.message);
@@ -351,9 +357,10 @@ document.getElementById("loginBtn").onclick = async () => {
     await ensureGamerProfile(data.user);
     showAuthMessage("Welcome back to Ytd'z Gam3rz Hav3n!");
   } catch (err) {
-    showAuthMessage("Login succeeded, but profile setup needs attention: " + err.message);
+    showAuthMessage("Profile setup needs attention: " + err.message);
   }
 };
+  
 
 document.getElementById("logoutBtn").onclick = async () => {
   const { error } = await supabaseClient.auth.signOut();
