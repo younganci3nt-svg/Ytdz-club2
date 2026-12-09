@@ -116,7 +116,52 @@ connected and submissions receive administrator approval.
 </div>
 
 <script>
-function filterProfiles(){
+const GALLERY_SUPABASE_URL = "https://gpnlsfdplntupxqfkcal.supabase.co";
+const GALLERY_SUPABASE_KEY = "sb_publishable_CKFN6VtIHvgL5tOCGeU16A_SAXDCdik";
+
+const galleryClient = window.supabase.createClient(
+  GALLERY_SUPABASE_URL,
+  GALLERY_SUPABASE_KEY
+);
+
+async function loadMemberProfiles() {
+  const { data, error } = await galleryClient
+    .from("profiles")
+    .select("username, platform, bio, favorite_games")
+    .eq("approval_status", "approved");
+
+  if (error) {
+    console.error("Gallery error:", error.message);
+    return;
+  }
+
+  const gallery = document.getElementById("gallery");
+
+  document.querySelectorAll("#gallery .member-profile").forEach(card => card.remove());
+
+  data.forEach(profile => {
+    const card = document.createElement("article");
+    card.className = "profile member-profile";
+
+    const name = document.createElement("h2");
+    name.textContent = profile.username || "Hav3n Gamer";
+
+    const platform = document.createElement("p");
+    platform.textContent = profile.platform || "Gaming Platform";
+
+    const bio = document.createElement("p");
+    bio.textContent = profile.bio || "";
+
+    const games = document.createElement("p");
+    games.textContent = "Favorite Games: " + (profile.favorite_games || "Not listed");
+
+    card.append(name, platform, bio, games);
+    gallery.appendChild(card);
+  });
+}
+
+loadMemberProfiles();
+ function filterProfiles(){
  const query=document.getElementById("search").value.toLowerCase();
  document.querySelectorAll(".profile").forEach(profile=>{
   profile.style.display=
