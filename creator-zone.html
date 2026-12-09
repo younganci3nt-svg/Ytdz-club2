@@ -368,7 +368,30 @@ async function ensureGamerProfile(user) {
   }
 }
 
+async function loadGamerProfile(user) {
+  const { data: profile, error } = await supabaseClient
+    .from("profiles")
+    .select("*")
+    .eq("user_id", user.id)
+    .maybeSingle();
 
+  if (error) {
+    showAuthMessage("Could not load profile: " + error.message);
+    return;
+  }
+
+  if (!profile) return;
+
+  document.getElementById("gamerName").value = profile.username || "";
+  document.getElementById("platform").value = profile.platform || "";
+  document.getElementById("bio").value = profile.bio || "";
+  document.getElementById("games").value = profile.favorite_games || "";
+  document.getElementById("youtube").value = profile.youtube_url || "";
+  document.getElementById("twitch").value = profile.twitch_url || "";
+  document.getElementById("social").value = profile.other_link || "";
+
+  updatePreview();
+}
 document.getElementById("registerBtn").onclick = async () => {
   const { data, error } = await supabaseClient.auth.signUp({
     email: emailInput.value.trim(),
@@ -405,6 +428,7 @@ document.getElementById("loginBtn").onclick = async () => {
 
   try {
     await ensureGamerProfile(data.user);
+    await loadGamerProfile(data.user);
     showAuthMessage("Welcome back to Ytd'z Gam3rz Hav3n!");
   } catch (err) {
     showAuthMessage("Profile setup needs attention: " + err.message);
