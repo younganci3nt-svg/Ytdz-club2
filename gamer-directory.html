@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hav3n Gamer Directory</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 25px;
+      font-family: Arial, sans-serif;
+      color: white;
+      background: linear-gradient(135deg, #10051d, #321052, #10051d);
+      min-height: 100vh;
+    }
+
+    header {
+      text-align: center;
+      padding: 35px 15px;
+    }
+
+    h1 {
+      color: #e5b5ff;
+      font-size: 2.3rem;
+      text-shadow: 0 0 15px #a020f0;
+    }
+
+    .intro { color: #d9b9ed; }
+
+    .directory {
+      max-width: 1000px;
+      margin: 25px auto;
+      padding: 25px;
+      border: 1px solid #a832e8;
+      border-radius: 20px;
+      background: #1c1028;
+      box-shadow: 0 0 20px #7c20a8;
+    }
+
+    .search {
+      width: 100%;
+      padding: 15px;
+      border-radius: 10px;
+      border: 1px solid #a832e8;
+      background: #100819;
+      color: white;
+      font-size: 1rem;
+      margin-bottom: 20px;
+    }
+
+    .profiles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .profile-card {
+      background: #100819;
+      border: 1px solid #a832e8;
+      border-radius: 15px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .avatar {
+      width: 85px;
+      height: 85px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #c45cff;
+    }
+
+    .profile-card h2 { color: #e5b5ff; }
+
+    .profile-card p { color: #d6c4e4; }
+
+    .status {
+      color: #cba8df;
+      text-align: center;
+      padding: 20px;
+    }
+
+    a { color: #e5b5ff; }
+
+    @media (max-width: 600px) {
+      body { padding: 12px; }
+      h1 { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🎮 Ytd'z Gam3rz Hav3n</h1>
+  <h2>Community Gamer Directory</h2>
+  <p class="intro">
+    Meet the gamers. Discover the creators.
+    Find your place in the Hav3n.
+  </p>
+</header>
+
+<main class="directory">
+  <h2>🔥 Our Gaming Community</h2>
+
+  <input
+    class="search"
+    id="searchInput"
+    type="search"
+    placeholder="Search gamer names or platforms..."
+  >
+
+  <div class="profiles" id="profiles">
+    <p class="status">Loading community profiles...</p>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://gpnlsfdplntupxqfkcal.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_CKFN6VtIHvgL5tOCGeU16A_SAXDCdik";
+
+  const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  let gamers = [];
+
+  async function loadGamers() {
+    const container = document.getElementById("profiles");
+
+    const { data, error } = await client
+      .from("profiles")
+      .select("username, platform, bio, favorite_games, youtube_url, twitch_url, other_link")
+      .eq("approval_status", "approved")
+      .order("username");
+
+    if (error) {
+      container.innerHTML =
+        '<p class="status">Unable to load profiles right now.</p>';
+      console.error(error);
+      return;
+    }
+
+    gamers = data || [];
+    displayGamers(gamers);
+  }
+
+  function displayGamers(list) {
+    const container = document.getElementById("profiles");
+
+    if (!list.length) {
+      container.innerHTML =
+        '<p class="status">No approved gamer profiles yet. Be the first to join!</p>';
+      return;
+    }
+
+    container.innerHTML = "";
+
+    list.forEach(gamer => {
+      const card = document.createElement("article");
+      card.className = "profile-card";
+
+      const name = document.createElement("h2");
+      name.textContent = gamer.username || "Hav3n Gamer";
+
+      const platform = document.createElement("p");
+      platform.textContent = gamer.platform || "Gaming Platform not listed";
+
+      const bio = document.createElement("p");
+      bio.textContent = gamer.bio || "Welcome to my gaming profile!";
+
+      const games = document.createElement("p");
+      games.textContent =
+        "Favorite Games: " + (gamer.favorite_games || "Not listed");
+
+      card.append(name, platform, bio, games);
+
+      [
+        ["YouTube", gamer.youtube_url],
+        ["Twitch", gamer.twitch_url],
+        ["Creator/Social", gamer.other_link]
+      ].forEach(([label, url]) => {
+        if (!url) return;
+
+        try {
+          const parsed = new URL(url);
+          if (!["https:", "http:"].includes(parsed.protocol)) return;
+
+          const link = document.createElement("a");
+          link.href = parsed.href;
+          link.textContent = label;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          card.append(document.createElement("br"), link);
+        } catch {
+          // Ignore invalid links.
+        }
+      });
+
+      container.appendChild(card);
+    });
+  }
+
+  document.getElementById("searchInput").addEventListener("input", event => {
+    const term = event.target.value.toLowerCase();
+
+    displayGamers(gamers.filter(gamer =>
+      [gamer.username, gamer.platform, gamer.favorite_games]
+        .some(value => (value || "").toLowerCase().includes(term))
+    ));
+  });
+
+  loadGamers();
+</script>
+
+</body>
+</html>
