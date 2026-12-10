@@ -182,6 +182,7 @@ async function saveProfile(){
 
   const profile = {
     user_id: user.id,
+    approval_status: "approved",
     username: document.getElementById("gamerName").value.trim(),
     platform: document.getElementById("platform").value,
     bio: document.getElementById("bio").value.trim(),
