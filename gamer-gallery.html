@@ -70,7 +70,7 @@ oninput="filterProfiles()">
 
 
 </div>
-
+<div id="profileDetails" class="card" style="display:none;"></div>
 <div class="notice">
 <strong>Community Notice:</strong><br>
 Registered gamer profiles are now appearing in the Hav3n!
@@ -96,7 +96,7 @@ const galleryClient = window.supabase.createClient(
 async function loadMemberProfiles() {
   const { data, error } = await galleryClient
     .from("profiles")
-    .select("username, platform, bio, favorite_games, avatar_url")
+    .select("username, platform, bio, favorite_games, avatar_url, youtube_url, twitch_url, other_link")
     .eq("approval_status", "approved");
 
   if (error) {
