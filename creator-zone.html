@@ -171,7 +171,8 @@ function updatePreview(){
  });
 }
 
-async function saveProfile(){
+
+async function saveProfile() {
   const { data: { user }, error: userError } =
     await supabaseClient.auth.getUser();
 
@@ -180,28 +181,54 @@ async function saveProfile(){
     return;
   }
 
-  const profile = {
-    user_id: user.id,
-    approval_status: "approved",
-    username: document.getElementById("gamerName").value.trim(),
-    platform: document.getElementById("platform").value,
-    bio: document.getElementById("bio").value.trim(),
-    favorite_games: document.getElementById("games").value.trim(),
-    youtube_url: document.getElementById("youtube").value.trim(),
-    twitch_url: document.getElementById("twitch").value.trim(),
-    other_link: document.getElementById("social").value.trim()
-  };
-
   const { data: existing, error: lookupError } =
     await supabaseClient
       .from("profiles")
-      .select("id")
+      .select("*")
       .eq("user_id", user.id)
       .maybeSingle();
 
   if (lookupError) {
     alert("Profile lookup failed: " + lookupError.message);
     return;
+  }
+
+  const profile = {
+    user_id: user.id,
+    username: document.getElementById("gamerName").value.trim(),
+    platform: document.getElementById("platform").value,
+    bio: document.getElementById("bio").value.trim(),
+    favorite_games: document.getElementById("games").value.trim(),
+    youtube_url: document.getElementById("youtube").value.trim(),
+    twitch_url: document.getElementById("twitch").value.trim(),
+    other_link: document.getElementById("social").value.trim(),
+    avatar_url: existing?.avatar_url || null
+  };
+
+  const avatarFile = document.getElementById("avatarUpload").files[0];
+
+  if (avatarFile) {
+    const extension = avatarFile.name.split(".").pop().toLowerCase();
+    const filePath = user.id + "/" + Date.now() + "." + extension;
+
+    const { error: uploadError } = await supabaseClient
+      .storage
+      .from("gamer-avatars")
+      .upload(filePath, avatarFile, {
+        contentType: avatarFile.type
+      });
+
+    if (uploadError) {
+      alert("Avatar upload failed: " + uploadError.message);
+      return;
+    }
+
+    const { data: publicUrl } = supabaseClient
+      .storage
+      .from("gamer-avatars")
+      .getPublicUrl(filePath);
+
+    profile.avatar_url = publicUrl.publicUrl;
   }
 
   let result;
@@ -216,7 +243,7 @@ async function saveProfile(){
       .from("profiles")
       .insert({
         ...profile,
-        approval_status: "approved"
+        approval_status: "pending"
       });
   }
 
@@ -230,6 +257,7 @@ async function saveProfile(){
 
   alert("Your gamer profile has been saved successfully!");
 }
+
 
 function clearProfile(){
  if(!confirm("Clear your profile draft?"))return;
@@ -280,51 +308,36 @@ avatarPreview.style.cssText =
 const preview = document.querySelector(".preview");
 preview.insertBefore(avatarPreview, preview.firstChild);
 
+
 avatarInput.addEventListener("change", function() {
   const file = this.files[0];
+
   if (!file) return;
 
   if (!file.type.startsWith("image/")) {
     alert("Please choose an image.");
+    this.value = "";
     return;
   }
 
   if (file.size > 1024 * 1024) {
     alert("Please choose an image smaller than 1 MB.");
+    this.value = "";
     return;
   }
 
-  const reader = new FileReader();
-
-  reader.onload = function(e) {
-    avatarPreview.src = e.target.result;
-    avatarPreview.style.display = "block";
-
-    try {
-      localStorage.setItem("ytdzGamerAvatar", e.target.result);
-    } catch (error) {
-      alert("Image storage is full. Please choose a smaller image.");
-    }
-  };
-
-  reader.readAsDataURL(file);
+  avatarPreview.src = URL.createObjectURL(file);
+  avatarPreview.style.display = "block";
 });
+  
 
-window.addEventListener("load", function() {
-  const savedAvatar = localStorage.getItem("ytdzGamerAvatar");
-
-  if (savedAvatar) {
-    avatarPreview.src = savedAvatar;
-    avatarPreview.style.display = "block";
-  }
-});
 
 document.querySelectorAll("button")[2].addEventListener("click", function() {
-  localStorage.removeItem("ytdzGamerAvatar");
   avatarPreview.src = "";
   avatarPreview.style.display = "none";
   avatarInput.value = "";
 });
+  
 </script>
 
 <script>
