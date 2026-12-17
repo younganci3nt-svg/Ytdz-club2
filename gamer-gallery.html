@@ -190,7 +190,9 @@ if (profile.avatar_url) {
 
     card.append(name, platform, bio, games);
    card.style.cursor = "pointer";
-card.addEventListener("click", () => showProfileDetails(profile));
+card.addEventListener("click", () => {
+  window.location.href = "gamer-profile.html?id=" + profile.id;
+});
     gallery.appendChild(card);
   });
 }
