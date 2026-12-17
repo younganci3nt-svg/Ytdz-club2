@@ -96,7 +96,7 @@ const galleryClient = window.supabase.createClient(
 async function loadMemberProfiles() {
   const { data, error } = await galleryClient
     .from("profiles")
-    .select("username, platform, bio, favorite_games")
+    .select("username, platform, bio, favorite_games, avatar_url")
     .eq("approval_status", "approved");
 
   if (error) {
@@ -111,7 +111,18 @@ async function loadMemberProfiles() {
   data.forEach(profile => {
     const card = document.createElement("article");
     card.className = "profile member-profile";
-
+if (profile.avatar_url) {
+  const avatar = document.createElement("img");
+  avatar.src = profile.avatar_url;
+  avatar.alt = profile.username + " profile picture";
+  avatar.style.width = "100px";
+  avatar.style.height = "100px";
+  avatar.style.borderRadius = "50%";
+  avatar.style.objectFit = "cover";
+  avatar.style.display = "block";
+  avatar.style.margin = "0 auto 15px";
+  card.appendChild(avatar);
+}
     const name = document.createElement("h2");
     name.textContent = profile.username || "Hav3n Gamer";
 
