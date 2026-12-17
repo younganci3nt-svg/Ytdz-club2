@@ -96,7 +96,7 @@ const galleryClient = window.supabase.createClient(
 async function loadMemberProfiles() {
   const { data, error } = await galleryClient
     .from("profiles")
-    .select("username, platform, bio, favorite_games, avatar_url, youtube_url, twitch_url, other_link")
+    .select("id, username, platform, bio, favorite_games, avatar_url, youtube_url, twitch_url, other_link")
     .eq("approval_status", "approved");
 
   if (error) {
