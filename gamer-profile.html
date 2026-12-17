@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hav3n Gamer Profile</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 25px;
+      font-family: Arial, sans-serif;
+      color: white;
+      background: radial-gradient(circle at top, #54217c, #10051c 70%);
+    }
+    .container { max-width: 750px; margin: auto; }
+    .profile {
+      margin-top: 35px;
+      padding: 25px;
+      text-align: center;
+      background: #1b1029;
+      border: 1px solid #a855f7;
+      border-radius: 20px;
+      box-shadow: 0 0 20px #7e22ce55;
+    }
+    .avatar {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #c084fc;
+    }
+    h1 { color: #e6baff; }
+    .info { line-height: 1.8; font-size: 18px; }
+    a { color: #d8a5ff; margin: 8px; }
+    .back {
+      display: inline-block;
+      margin-top: 25px;
+      padding: 14px 22px;
+      border-radius: 25px;
+      background: #8b27c9;
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="container">
+    <h1>🎮 Hav3n Gamer Profile</h1>
+    <div class="profile">
+      <img id="avatar" class="avatar" alt="Gamer avatar" style="display:none">
+      <h1 id="username">Loading Gamer...</h1>
+      <div class="info">
+        <p id="platform"></p>
+        <p id="bio"></p>
+        <p id="games"></p>
+        <div id="links"></div>
+      </div>
+    </div>
+    <div style="text-align:center">
+      <a class="back" href="gamer-gallery.html">← Back to Gamer Gallery</a>
+    </div>
+  </div>
+  <script>
+const PROFILE_URL = "https://gpnlsfdplntupxqfkcal.supabase.co";
+const PROFILE_KEY = "sb_publishable_CKFN6VtIHvgL5tOCGeU16A_SAXDCdik";
+
+const profileClient = window.supabase.createClient(
+  PROFILE_URL,
+  PROFILE_KEY
+);
+
+async function loadGamerProfile() {
+  const userId = new URLSearchParams(window.location.search).get("id");
+
+  if (!userId) {
+    document.getElementById("username").textContent =
+      "No Gamer Profile Selected";
+    return;
+  }
+
+  const { data: profile, error } = await profileClient
+    .from("profiles")
+    .select("username, platform, bio, favorite_games, avatar_url, youtube_url, twitch_url, other_link")
+    .eq("user_id", userId)
+    .eq("approval_status", "approved")
+    .maybeSingle();
+
+  if (error || !profile) {
+    document.getElementById("username").textContent =
+      "Gamer Profile Not Found";
+    return;
+  }
+
+  document.getElementById("username").textContent = profile.username;
+  document.getElementById("platform").textContent =
+    "Platform: " + (profile.platform || "Not listed");
+  document.getElementById("bio").textContent =
+    "About Me: " + (profile.bio || "Not provided");
+  document.getElementById("games").textContent =
+    "Favorite Games: " + (profile.favorite_games || "Not listed");
+
+  if (profile.avatar_url) {
+    const avatar = document.getElementById("avatar");
+    avatar.src = profile.avatar_url;
+    avatar.style.display = "block";
+  }
+
+  const links = [
+    ["YouTube", profile.youtube_url],
+    ["Twitch", profile.twitch_url],
+    ["Social", profile.other_link]
+  ];
+
+  const linkArea = document.getElementById("links");
+
+  links.forEach(([label, url]) => {
+    if (url) {
+      const a = document.createElement("a");
+      a.textContent = label;
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      linkArea.appendChild(a);
+    }
+  });
+}
+
+loadGamerProfile();
+    </script>
+</body>
+</html>
