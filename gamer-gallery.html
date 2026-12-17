@@ -107,7 +107,60 @@ async function loadMemberProfiles() {
   const gallery = document.getElementById("gallery");
 
   document.querySelectorAll("#gallery .member-profile").forEach(card => card.remove());
+function showProfileDetails(profile) {
+  const details = document.getElementById("profileDetails");
+  details.innerHTML = "";
 
+  const title = document.createElement("h2");
+  title.textContent = profile.username || "Hav3n Gamer";
+  details.appendChild(title);
+
+  if (profile.avatar_url) {
+    const avatar = document.createElement("img");
+    avatar.src = profile.avatar_url;
+    avatar.alt = "Gamer profile picture";
+    avatar.style.cssText = "width:120px;height:120px;border-radius:50%;object-fit:cover;";
+    details.appendChild(avatar);
+  }
+
+  const fields = [
+    ["Platform", profile.platform],
+    ["About Me", profile.bio],
+    ["Favorite Games", profile.favorite_games]
+  ];
+
+  fields.forEach(([label, value]) => {
+    const p = document.createElement("p");
+    p.textContent = label + ": " + (value || "Not provided");
+    details.appendChild(p);
+  });
+
+  const links = [
+    ["YouTube", profile.youtube_url],
+    ["Twitch", profile.twitch_url],
+    ["Social", profile.other_link]
+  ];
+
+  links.forEach(([label, url]) => {
+    if (url) {
+      const a = document.createElement("a");
+      a.textContent = label;
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      details.appendChild(a);
+      details.appendChild(document.createElement("br"));
+    }
+  });
+
+  const close = document.createElement("button");
+  close.textContent = "Close Profile";
+  close.onclick = () => details.style.display = "none";
+  details.appendChild(close);
+
+  details.style.display = "block";
+  details.scrollIntoView({ behavior: "smooth" });
+}
   data.forEach(profile => {
     const card = document.createElement("article");
     card.className = "profile member-profile";
@@ -136,6 +189,8 @@ if (profile.avatar_url) {
     games.textContent = "Favorite Games: " + (profile.favorite_games || "Not listed");
 
     card.append(name, platform, bio, games);
+   card.style.cursor = "pointer";
+card.addEventListener("click", () => showProfileDetails(profile));
     gallery.appendChild(card);
   });
 }
