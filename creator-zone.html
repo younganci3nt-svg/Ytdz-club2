@@ -465,6 +465,22 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
   document.getElementById("registerBtn").style.display =
     session ? "none" : "inline-block";
 });
+  supabaseClient.auth.getSession().then(async ({ data, error }) => {
+  if (error) {
+    showAuthMessage("Session check failed: " + error.message);
+    return;
+  }
+
+  if (data.session) {
+    try {
+      await ensureGamerProfile(data.session.user);
+      await loadGamerProfile(data.session.user);
+      showAuthMessage("Welcome back to Ytd'z Gam3rz Hav3n!");
+    } catch (err) {
+      showAuthMessage("Profile loading issue: " + err.message);
+    }
+  }
+});
 </script>
   
 </body>
