@@ -86,7 +86,11 @@ button:hover{background:#bd70f1}
 
 <label>Other Creator or Social Link</label>
 <input id="social" placeholder="Your other link">
+<label>YouTube Gaming Video or Clip URL</label>
+<input id="showcaseVideo" placeholder="Paste your YouTube video or Shorts link">
 
+<label>Creator Showcase Description</label>
+<textarea id="showcaseDescription" placeholder="Tell the community about your gaming video or achievement..."></textarea>
 <button onclick="updatePreview()">Preview Profile</button>
 <button onclick="saveProfile()">Save Draft</button>
 <button onclick="clearProfile()">Clear</button>
@@ -130,6 +134,8 @@ button:hover{background:#bd70f1}
 <p id="previewBio">Your bio will appear here.</p>
 <p><strong>Favorite Games:</strong> <span id="previewGames">Not added yet</span></p>
 <div id="previewLinks"></div>
+  <p><a id="previewShowcaseVideo" href="#" target="_blank" style="display:none;">🎮 Watch Gaming Showcase</a></p>
+<p id="previewShowcaseDescription"></p>
 </div>
 </div>
 
@@ -151,12 +157,17 @@ function updatePreview(){
  const platform=document.getElementById("platform").value;
  const bio=document.getElementById("bio").value.trim();
  const games=document.getElementById("games").value.trim();
-
+const showcaseVideo = document.getElementById("showcaseVideo").value.trim();
+const showcaseDescription = document.getElementById("showcaseDescription").value.trim();
  document.getElementById("previewName").textContent=name||"Your Gamer Name";
  document.getElementById("previewPlatform").textContent=platform;
  document.getElementById("previewBio").textContent=bio||"Your bio will appear here.";
  document.getElementById("previewGames").textContent=games||"Not added yet";
+const showcaseLink = document.getElementById("previewShowcaseVideo");
+showcaseLink.href = showcaseVideo || "#";
+showcaseLink.style.display = showcaseVideo ? "inline-block" : "none";
 
+document.getElementById("previewShowcaseDescription").textContent = showcaseDescription;
  const links=["youtube","twitch","social"];
  const labels=["YouTube","Twitch","Creator/Social"];
  const output=document.getElementById("previewLinks");
@@ -202,6 +213,8 @@ async function saveProfile() {
     youtube_url: document.getElementById("youtube").value.trim(),
     twitch_url: document.getElementById("twitch").value.trim(),
     other_link: document.getElementById("social").value.trim(),
+    showcase_video: document.getElementById("showcaseVideo").value.trim(),
+showcase_description: document.getElementById("showcaseDescription").value.trim(),
     avatar_url: existing?.avatar_url || null
   };
 
@@ -261,7 +274,7 @@ async function saveProfile() {
 
 function clearProfile(){
  if(!confirm("Clear your profile draft?"))return;
- ["gamerName","bio","games","youtube","twitch","social"].forEach(id=>{
+ ["gamerName","bio","games","youtube","twitch","social","showcaseVideo","showcaseDescription"].forEach(id=>{
   document.getElementById(id).value="";
  });
  document.getElementById("platform").selectedIndex=0;
