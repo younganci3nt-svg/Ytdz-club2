@@ -163,7 +163,7 @@ async function loadGamerProfile() {
 
   const { data: profile, error } = await profileClient
     .from("profiles")
-    .select("username, platform, bio, favorite_games, avatar_url, youtube_url, twitch_url, other_link")
+    .select("username, platform, bio, favorite_games, avatar_url, youtube_url, twitch_url, other_link, showcase_video, showcase_description")
     .eq("id", userId)
     .eq("approval_status", "approved")
     .maybeSingle();
