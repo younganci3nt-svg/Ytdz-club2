@@ -198,6 +198,20 @@ card.addEventListener("click", () => {
 }
 
 loadMemberProfiles();
+ galleryClient
+  .channel("profiles-gallery-live")
+  .on(
+    "postgres_changes",
+    {
+      event: "*",
+      schema: "public",
+      table: "profiles"
+    },
+    () => {
+      loadMemberProfiles();
+    }
+  )
+  .subscribe();
  function filterProfiles() {
   const query = document.getElementById("search").value.trim().toLowerCase();
 
