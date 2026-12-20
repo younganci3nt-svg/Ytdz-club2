@@ -198,13 +198,14 @@ card.addEventListener("click", () => {
 }
 
 loadMemberProfiles();
- function filterProfiles(){
- const query=document.getElementById("search").value.toLowerCase();
- document.querySelectorAll(".profile").forEach(profile=>{
-  profile.style.display=
-   profile.textContent.toLowerCase().includes(query)?"block":"none";
- });
-}
+ function filterProfiles() {
+  const query = document.getElementById("search").value.trim().toLowerCase();
+
+  document.querySelectorAll(".member-profile").forEach(profile => {
+    const searchableText = profile.textContent.toLowerCase();
+    profile.style.display = searchableText.includes(query) ? "" : "none";
+  });
+ }
 </script>
 </body>
 </html>
