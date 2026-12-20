@@ -195,7 +195,15 @@ async function loadGamerProfile() {
   ];
 
   const linkArea = document.getElementById("links");
+const showcaseVideo = document.getElementById("showcaseVideo");
+const showcaseDescription = document.getElementById("showcaseDescription");
 
+if (profile.showcase_video) {
+  showcaseVideo.href = profile.showcase_video;
+  showcaseVideo.style.display = "inline-block";
+}
+
+showcaseDescription.textContent = profile.showcase_description || "";
   links.forEach(([label, url]) => {
     if (url) {
       const a = document.createElement("a");
