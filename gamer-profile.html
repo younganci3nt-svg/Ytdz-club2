@@ -232,10 +232,12 @@ if (videoId) {
 
     const playButton = document.createElement("button");
     playButton.type = "button";
-    playButton.textContent = "▶";
+    playButton.textContent = "▶ PLAY SHOWCASE";
+
+playButton.style.cssText =
+    "position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:16px 25px;border:2px solid #ffffff;border-radius:40px;background:linear-gradient(135deg,#8e23d2,#b45cff);color:white;font-size:16px;font-weight:bold;letter-spacing:1px;white-space:nowrap;box-shadow:0 0 18px #c45cff,0 0 35px #8e23d2;cursor:pointer;";
     playButton.setAttribute("aria-label", "Play gaming showcase");
-    playButton.style.cssText =
-        "position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:76px;border:3px solid white;border-radius:50%;background:rgba(142,35,210,0.92);color:white;font-size:34px;box-shadow:0 0 22px #c45cff;cursor:pointer;";
+    
 
     thumbnailCard.appendChild(thumbnail);
     thumbnailCard.appendChild(playButton);
