@@ -218,38 +218,45 @@ if (profile.showcase_video) {
         videoId = "";
     }
 
-    if (videoId) {
-        const thumbnail = document.createElement("img");
-        thumbnail.src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
-        thumbnail.alt = "Gaming showcase video thumbnail";
-        thumbnail.style.cssText =
-            "width:100%;max-width:560px;border-radius:16px;display:block;";
+    
+if (videoId) {
+    const thumbnailCard = document.createElement("div");
+    thumbnailCard.style.cssText =
+        "position:relative;width:100%;max-width:560px;margin:18px auto;border:2px solid #b45cff;border-radius:20px;overflow:hidden;box-shadow:0 0 18px #a020f0;cursor:pointer;";
 
-        const playButton = document.createElement("button");
-        playButton.textContent = "▶ Watch Gaming Showcase";
-        playButton.style.cssText =
-            "display:block;margin:12px auto;padding:14px 22px;border:0;border-radius:25px;background:#9226cf;color:white;font-weight:bold;font-size:16px;";
+    const thumbnail = document.createElement("img");
+    thumbnail.src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+    thumbnail.alt = "Gaming showcase video thumbnail";
+    thumbnail.style.cssText =
+        "width:100%;aspect-ratio:16/9;object-fit:cover;display:block;";
 
-        showcasePlayer.appendChild(thumbnail);
-        showcasePlayer.appendChild(playButton);
+    const playButton = document.createElement("button");
+    playButton.type = "button";
+    playButton.textContent = "▶";
+    playButton.setAttribute("aria-label", "Play gaming showcase");
+    playButton.style.cssText =
+        "position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:76px;border:3px solid white;border-radius:50%;background:rgba(142,35,210,0.92);color:white;font-size:34px;box-shadow:0 0 22px #c45cff;cursor:pointer;";
 
-        const playVideo = () => {
-            const iframe = document.createElement("iframe");
-            iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`;
-            iframe.title = "Gaming Showcase";
-            iframe.allow =
-                "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-            iframe.allowFullscreen = true;
-            iframe.style.cssText =
-                "width:100%;max-width:560px;aspect-ratio:16/9;border:0;border-radius:16px;";
+    thumbnailCard.appendChild(thumbnail);
+    thumbnailCard.appendChild(playButton);
+    showcasePlayer.appendChild(thumbnailCard);
 
-            showcasePlayer.replaceChildren(iframe);
-        };
+    const playVideo = () => {
+        const iframe = document.createElement("iframe");
+        iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`;
+        iframe.title = "Gaming Showcase";
+        iframe.allow =
+            "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        iframe.allowFullscreen = true;
+        iframe.style.cssText =
+            "width:100%;max-width:560px;aspect-ratio:16/9;border:2px solid #b45cff;border-radius:20px;box-shadow:0 0 18px #a020f0;display:block;margin:18px auto;";
 
-        thumbnail.style.cursor = "pointer";
-        thumbnail.addEventListener("click", playVideo);
-        playButton.addEventListener("click", playVideo);
-    }
+        showcasePlayer.replaceChildren(iframe);
+    };
+
+    thumbnailCard.addEventListener("click", playVideo);
+}
+
 }
 
 
