@@ -137,7 +137,7 @@ h1 {
         <p id="bio"></p>
         <p id="games"></p>
         <div id="links"></div>
-        <a id="showcaseVideo" href="#" target="_blank" style="display:none;">🎮 Watch Gaming Showcase</a>
+        <div id="showcasePlayer" class="showcase-player"></div>
 <p id="showcaseDescription"></p>
       </div>
     </div>
@@ -197,13 +197,61 @@ async function loadGamerProfile() {
   ];
 
   const linkArea = document.getElementById("links");
-const showcaseVideo = document.getElementById("showcaseVideo");
-const showcaseDescription = document.getElementById("showcaseDescription");
 
+const showcasePlayer = document.getElementById("showcasePlayer");
+const showcaseDescription = document.getElementById("showcaseDescription");
 if (profile.showcase_video) {
-  showcaseVideo.href = profile.showcase_video;
-  showcaseVideo.style.display = "inline-block";
+    let videoId = "";
+
+    try {
+        const videoUrl = new URL(profile.showcase_video);
+
+        if (videoUrl.hostname.includes("youtu.be")) {
+            videoId = videoUrl.pathname.slice(1).split("/")[0];
+        } else {
+            videoId =
+                videoUrl.searchParams.get("v") ||
+                videoUrl.pathname.match(/\/(?:shorts|embed)\/([^/?]+)/)?.[1] ||
+                "";
+        }
+    } catch (error) {
+        videoId = "";
+    }
+
+    if (videoId) {
+        const thumbnail = document.createElement("img");
+        thumbnail.src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+        thumbnail.alt = "Gaming showcase video thumbnail";
+        thumbnail.style.cssText =
+            "width:100%;max-width:560px;border-radius:16px;display:block;";
+
+        const playButton = document.createElement("button");
+        playButton.textContent = "▶ Watch Gaming Showcase";
+        playButton.style.cssText =
+            "display:block;margin:12px auto;padding:14px 22px;border:0;border-radius:25px;background:#9226cf;color:white;font-weight:bold;font-size:16px;";
+
+        showcasePlayer.appendChild(thumbnail);
+        showcasePlayer.appendChild(playButton);
+
+        const playVideo = () => {
+            const iframe = document.createElement("iframe");
+            iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`;
+            iframe.title = "Gaming Showcase";
+            iframe.allow =
+                "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+            iframe.allowFullscreen = true;
+            iframe.style.cssText =
+                "width:100%;max-width:560px;aspect-ratio:16/9;border:0;border-radius:16px;";
+
+            showcasePlayer.replaceChildren(iframe);
+        };
+
+        thumbnail.style.cursor = "pointer";
+        thumbnail.addEventListener("click", playVideo);
+        playButton.addEventListener("click", playVideo);
+    }
 }
+
 
 showcaseDescription.textContent = profile.showcase_description || "";
   links.forEach(([label, url]) => {
