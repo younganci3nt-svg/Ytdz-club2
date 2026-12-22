@@ -416,7 +416,8 @@ async function loadGamerProfile(user) {
   document.getElementById("youtube").value = profile.youtube_url || "";
   document.getElementById("twitch").value = profile.twitch_url || "";
   document.getElementById("social").value = profile.other_link || "";
-
+document.getElementById("showcaseVideo").value = profile.showcase_video || "";
+document.getElementById("showcaseDescription").value = profile.showcase_description || "";
   updatePreview();
 }
 document.getElementById("registerBtn").onclick = async () => {
