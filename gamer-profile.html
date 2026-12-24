@@ -274,7 +274,85 @@ showcaseDescription.textContent = profile.showcase_description || "";
     }
   });
 }
+async function loadMultipleShowcases() {
+    const profileId = new URLSearchParams(window.location.search).get("id");
+    if (!profileId) return;
 
+    const { data, error } = await profileClient
+        .from("profile_showcases")
+        .select("id, title, video_url, description, sort_order")
+        .eq("profile_id", Number(profileId))
+        .order("sort_order", { ascending: true });
+
+    if (error) {
+        console.error("Showcase loading error:", error.message);
+        return;
+    }
+
+    if (!data || data.length === 0) return;
+
+    const player = document.getElementById("showcasePlayer");
+    const section = document.createElement("div");
+
+    section.innerHTML = "<h2>🎮 More Gaming Showcases</h2>";
+
+    data.forEach(video => {
+        const card = document.createElement("div");
+        card.style.cssText =
+            "margin:20px auto;padding:15px;border:2px solid #b45cff;border-radius:18px;background:#10051c;";
+
+        const title = document.createElement("h3");
+        title.textContent = video.title || "Gaming Showcase";
+
+        const description = document.createElement("p");
+        description.textContent = video.description || "";
+
+        const button = document.createElement("button");
+        button.textContent = "▶ PLAY VIDEO";
+        button.style.cssText =
+            "padding:12px 22px;border:0;border-radius:25px;background:#a020f0;color:white;font-weight:bold;";
+
+        button.onclick = () => {
+            let url;
+            try {
+                url = new URL(video.video_url);
+            } catch {
+                alert("This video link is not valid.");
+                return;
+            }
+
+            let videoId = "";
+
+            if (url.hostname.includes("youtu.be")) {
+                videoId = url.pathname.slice(1).split("/")[0];
+            } else if (url.hostname.includes("youtube.com")) {
+                videoId = url.searchParams.get("v") ||
+                    url.pathname.match(/\/(?:shorts|embed)\/([^/?]+)/)?.[1] || "";
+            }
+
+            if (!videoId) {
+                alert("Please use a valid YouTube video link.");
+                return;
+            }
+
+            const iframe = document.createElement("iframe");
+            iframe.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(videoId);
+            iframe.title = video.title || "Gaming Showcase";
+            iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+            iframe.allowFullscreen = true;
+            iframe.style.cssText = "width:100%;aspect-ratio:16/9;border:2px solid #b45cff;border-radius:15px;";
+
+            card.replaceChildren(title, description, iframe);
+        };
+
+        card.append(title, description, button);
+        section.appendChild(card);
+    });
+
+    player.after(section);
+}
+
+loadMultipleShowcases();
 loadGamerProfile();
     </script>
 </body>
