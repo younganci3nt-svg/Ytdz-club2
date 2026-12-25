@@ -270,7 +270,55 @@ showcase_description: document.getElementById("showcaseDescription").value.trim(
 
   alert("Your gamer profile has been saved successfully!");
 }
+async function saveShowcase() {
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
 
+  if (userError || !user) {
+    alert("Please log in before adding a showcase.");
+    return;
+  }
+
+  const title = document.getElementById("newShowcaseTitle").value.trim();
+  const videoUrl = document.getElementById("newShowcaseUrl").value.trim();
+  const description = document.getElementById("newShowcaseDescription").value.trim();
+
+  if (!title || !videoUrl) {
+    alert("Please enter a showcase title and video URL.");
+    return;
+  }
+
+  const { data: profile, error: profileError } = await supabaseClient
+    .from("profiles")
+    .select("id")
+    .eq("user_id", user.id)
+    .single();
+
+  if (profileError || !profile) {
+    alert("Your gamer profile could not be found. Save your profile first.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("profile_showcases")
+    .insert({
+      profile_id: profile.id,
+      title: title,
+      video_url: videoUrl,
+      description: description
+    });
+
+  if (error) {
+    alert("Showcase could not be saved: " + error.message);
+    return;
+  }
+
+  document.getElementById("newShowcaseTitle").value = "";
+  document.getElementById("newShowcaseUrl").value = "";
+  document.getElementById("newShowcaseDescription").value = "";
+
+  alert("Your gaming showcase has been added successfully!");
+}
 
 function clearProfile(){
  if(!confirm("Clear your profile draft?"))return;
