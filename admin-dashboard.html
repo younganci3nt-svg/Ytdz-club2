@@ -151,39 +151,66 @@ async function updateProfile(id,status){
  await loadProfiles();
 }
 
-async function loadShowcases(){
- const box=document.getElementById("showcases");
+async function loadShowcases() {
+  const box = document.getElementById("showcases");
 
- const {data,error}=await supabaseClient
-  .from("profile_showcases")
-  .select("id,title,video_url,description,profile_id")
-  .order("id",{ascending:false});
+  const { data, error } = await supabaseClient
+    .from("profile_showcases")
+    .select("id, title, video_url, description, profile_id, approval_status")
+    .order("id", { ascending: false });
 
- if(error){box.textContent=error.message;return;}
+  if (error) {
+    box.textContent = error.message;
+    return;
+  }
 
- box.innerHTML="";
+  box.innerHTML = "";
 
- data.forEach(showcase=>{
-  const item=document.createElement("div");
-  item.className="item";
+  data.forEach(showcase => {
+    const item = document.createElement("div");
+    item.className = "item";
 
-  const title=document.createElement("strong");
-  title.textContent=showcase.title;
+    const title = document.createElement("strong");
+    title.textContent = showcase.title;
 
-  const description=document.createElement("p");
-  description.textContent=showcase.description||"No description";
+    const description = document.createElement("p");
+    description.textContent = showcase.description || "No description";
 
-  const link=document.createElement("a");
-  link.href=showcase.video_url;
-  link.textContent="View Video";
-  link.target="_blank";
-  link.rel="noopener noreferrer";
-  link.style.color="#d9a4ff";
+    const status = document.createElement("p");
+    status.className = "status";
+    status.textContent = "Status: " + showcase.approval_status;
 
-  item.append(title,description,link);
+    const link = document.createElement("a");
+    link.href = showcase.video_url;
+    link.textContent = "View Video";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
 
-  box.append(item);
- });
+    const approve = document.createElement("button");
+    approve.textContent = "Approve Showcase";
+    approve.onclick = () => updateShowcase(showcase.id, "approved");
+
+    const reject = document.createElement("button");
+    reject.textContent = "Reject Showcase";
+    reject.onclick = () => updateShowcase(showcase.id, "rejected");
+
+    item.append(title, description, status, link, approve, reject);
+    box.append(item);
+  });
+}
+
+async function updateShowcase(id, status) {
+  const { error } = await supabaseClient
+    .from("profile_showcases")
+    .update({ approval_status: status })
+    .eq("id", id);
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  await loadShowcases();
 }
 
 document.getElementById("loginBtn").onclick=async()=>{
