@@ -481,7 +481,17 @@ document.getElementById("showcaseVideo").value = profile.showcase_video || "";
 document.getElementById("showcaseDescription").value = profile.showcase_description || "";
   updatePreview();
 }
-document.getElementById("registerBtn").onclick = async () => {
+async function checkAdminAccess() {
+  const { data, error } = await supabaseClient.rpc("is_hav3n_admin");
+
+  if (error) {
+    console.error("Admin check failed:", error.message);
+    return false;
+  }
+
+  return data === true;
+}
+  document.getElementById("registerBtn").onclick = async () => {
   const { data, error } = await supabaseClient.auth.signUp({
     email: emailInput.value.trim(),
     password: passwordInput.value,
@@ -518,7 +528,14 @@ document.getElementById("loginBtn").onclick = async () => {
   try {
     await ensureGamerProfile(data.user);
     await loadGamerProfile(data.user);
-    showAuthMessage("Welcome back to Ytd'z Gam3rz Hav3n!");
+
+const isAdmin = await checkAdminAccess();
+
+if (isAdmin) {
+  showAuthMessage("Welcome back, Hav3n Admin! 🔐");
+} else {
+  showAuthMessage("Welcome back to Ytd'z Gam3rz Hav3n!");
+}
   } catch (err) {
     showAuthMessage("Profile setup needs attention: " + err.message);
   }
