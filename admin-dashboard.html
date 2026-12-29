@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hav3n Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;
+ font-family:Arial,sans-serif;color:white;
+ background:radial-gradient(circle at top,#492078,#10051c 70%);
+}
+.container{max-width:1000px;margin:auto}
+h1{text-align:center;color:#d9a4ff;text-shadow:0 0 15px #a020f0}
+.card{
+ background:#1b1029;border:1px solid #9d45c5;
+ border-radius:15px;padding:18px;margin:20px 0;
+ box-shadow:0 0 15px #4c1670;
+}
+button{
+ padding:10px 15px;border:0;border-radius:7px;
+ background:#9d36df;color:white;font-weight:bold;
+ cursor:pointer;margin:5px;
+}
+button:hover{background:#bd70f1}
+input{
+ width:100%;padding:12px;margin:8px 0;
+ border-radius:7px;border:1px solid #7945a5;
+ background:#10091a;color:white;
+}
+.item{
+ padding:14px;margin:12px 0;
+ border:1px solid #593477;border-radius:9px;
+}
+.status{color:#d9a4ff}
+.small{color:#bbb;font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🔐 Ytd'z Gam3rz Hav3n</h1>
+<h2 style="text-align:center">ADMIN CONTROL CENTER</h2>
+
+<div class="card" id="loginCard">
+<h2>Admin Login</h2>
+<input id="email" type="email" placeholder="Admin email">
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn">Login</button>
+<p id="message"></p>
+</div>
+
+<div id="dashboard" style="display:none">
+<div class="card">
+<h2>🎮 Member Profile Approvals</h2>
+<div id="profiles">Loading...</div>
+</div>
+
+<div class="card">
+<h2>📺 Gaming Showcase Approvals</h2>
+<div id="showcases">Loading...</div>
+</div>
+
+<button id="logoutBtn">Logout</button>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://gpnlsfdplntupxqfkcal.supabase.co";
+const SUPABASE_KEY = "sb_publishable_CKFN6VtIHvgL5tOCGeU16A_SAXDCdik";
+
+const supabaseClient = window.supabase.createClient(
+ SUPABASE_URL,SUPABASE_KEY
+);
+
+const message=document.getElementById("message");
+
+async function loadDashboard(){
+ const {data:{user},error}=await supabaseClient.auth.getUser();
+
+ if(error || !user){
+  message.textContent="Please log in.";
+  return;
+ }
+
+ const {data:isAdmin,error:adminError}=
+  await supabaseClient.rpc("is_hav3n_admin");
+
+ if(adminError || isAdmin!==true){
+  message.textContent="Access denied. Admins only.";
+  await supabaseClient.auth.signOut();
+  return;
+ }
+
+ document.getElementById("loginCard").style.display="none";
+ document.getElementById("dashboard").style.display="block";
+
+ await loadProfiles();
+ await loadShowcases();
+}
+
+async function loadProfiles(){
+ const box=document.getElementById("profiles");
+
+ const {data,error}=await supabaseClient
+  .from("profiles")
+  .select("id,username,platform,bio,approval_status")
+  .order("id",{ascending:false});
+
+ if(error){box.textContent=error.message;return;}
+
+ box.innerHTML="";
+
+ data.forEach(profile=>{
+  const item=document.createElement("div");
+  item.className="item";
+
+  const name=document.createElement("strong");
+  name.textContent=profile.username||"Unnamed gamer";
+
+  const info=document.createElement("p");
+  info.textContent=(profile.platform||"Platform not set")+" | Status: "+(profile.approval_status||"Pending");
+
+  item.append(name,info);
+
+  if(profile.approval_status!=="approved"){
+   const approve=document.createElement("button");
+   approve.textContent="Approve Profile";
+   approve.onclick=()=>updateProfile(profile.id,"approved");
+
+   const reject=document.createElement("button");
+   reject.textContent="Reject Profile";
+   reject.onclick=()=>updateProfile(profile.id,"rejected");
+
+   item.append(approve,reject);
+  }
+
+  box.append(item);
+ });
+}
+
+async function updateProfile(id,status){
+ const {error}=await supabaseClient
+  .from("profiles")
+  .update({approval_status:status})
+  .eq("id",id);
+
+ if(error){alert(error.message);return;}
+
+ await loadProfiles();
+}
+
+async function loadShowcases(){
+ const box=document.getElementById("showcases");
+
+ const {data,error}=await supabaseClient
+  .from("profile_showcases")
+  .select("id,title,video_url,description,profile_id")
+  .order("id",{ascending:false});
+
+ if(error){box.textContent=error.message;return;}
+
+ box.innerHTML="";
+
+ data.forEach(showcase=>{
+  const item=document.createElement("div");
+  item.className="item";
+
+  const title=document.createElement("strong");
+  title.textContent=showcase.title;
+
+  const description=document.createElement("p");
+  description.textContent=showcase.description||"No description";
+
+  const link=document.createElement("a");
+  link.href=showcase.video_url;
+  link.textContent="View Video";
+  link.target="_blank";
+  link.rel="noopener noreferrer";
+  link.style.color="#d9a4ff";
+
+  item.append(title,description,link);
+
+  box.append(item);
+ });
+}
+
+document.getElementById("loginBtn").onclick=async()=>{
+ const {error}=await supabaseClient.auth.signInWithPassword({
+  email:document.getElementById("email").value.trim(),
+  password:document.getElementById("password").value
+ });
+
+ if(error){message.textContent=error.message;return;}
+
+ await loadDashboard();
+};
+
+document.getElementById("logoutBtn").onclick=async()=>{
+ await supabaseClient.auth.signOut();
+ location.reload();
+};
+
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+ if(session){
+  setTimeout(loadDashboard,0);
+ }
+});
+</script>
+</body>
+</html>
