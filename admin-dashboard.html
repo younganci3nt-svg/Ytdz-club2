@@ -169,8 +169,31 @@ async function loadShowcases() {
   data.forEach(showcase => {
     const item = document.createElement("div");
     item.className = "item";
+let videoId = "";
 
-    const title = document.createElement("strong");
+try {
+    const videoUrl = new URL(showcase.video_url);
+
+    if (videoUrl.hostname.includes("youtu.be")) {
+        videoId = videoUrl.pathname.slice(1).split("/")[0];
+    } else if (videoUrl.hostname.includes("youtube.com")) {
+        videoId = videoUrl.searchParams.get("v") ||
+            videoUrl.pathname.match(/\/(?:shorts|embed)\/([^/?]+)/)?.[1] || "";
+    }
+} catch (error) {
+    console.log("Invalid showcase video URL");
+}
+
+if (videoId) {
+    const thumbnail = document.createElement("img");
+    thumbnail.src = "https://img.youtube.com/vi/" + videoId + "/hqdefault.jpg";
+    thumbnail.alt = showcase.title + " thumbnail";
+    thumbnail.style.cssText =
+        "width:100%;max-width:500px;aspect-ratio:16/9;object-fit:cover;border:2px solid #b45cff;border-radius:14px;display:block;margin:12px auto;";
+    item.appendChild(thumbnail);
+}
+ 
+   const title = document.createElement("strong");
     title.textContent = showcase.title;
 
     const description = document.createElement("p");
