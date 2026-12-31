@@ -300,7 +300,24 @@ async function loadMultipleShowcases() {
         const card = document.createElement("div");
         card.style.cssText =
             "margin:20px auto;padding:15px;border:2px solid #b45cff;border-radius:18px;background:#10051c;";
+      const videoUrl = new URL(video.video_url);
+let thumbnailId = "";
 
+if (videoUrl.hostname.includes("youtu.be")) {
+    thumbnailId = videoUrl.pathname.slice(1);
+} else {
+    thumbnailId = videoUrl.searchParams.get("v") ||
+        videoUrl.pathname.match(/\/(?:shorts|embed)\/([^/?]+)/)?.[1] || "";
+}
+
+if (thumbnailId) {
+    const thumbnail = document.createElement("img");
+    thumbnail.src = "https://img.youtube.com/vi/" + thumbnailId + "/hqdefault.jpg";
+    thumbnail.alt = video.title + " thumbnail";
+    thumbnail.style.cssText =
+        "width:100%;max-width:560px;aspect-ratio:16/9;object-fit:cover;border:2px solid #b45cff;border-radius:14px;display:block;margin:0 auto 15px;";
+    card.appendChild(thumbnail);
+}
         const title = document.createElement("h3");
         title.textContent = video.title || "Gaming Showcase";
 
