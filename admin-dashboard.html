@@ -165,7 +165,7 @@ async function loadShowcases() {
     .from("profile_showcases")
     .select("id, title, video_url, description, profile_id, approval_status")
     .order("id", { ascending: false });
-
+alert("Showcase rows returned: " + (data ? data.length : "null") + (error ? " | Error: " + error.message : ""));
   if (error) {
     box.textContent = error.message;
     return;
