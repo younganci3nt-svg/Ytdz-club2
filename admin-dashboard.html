@@ -59,6 +59,13 @@ input{
 
 <div class="card">
 <h2>📺 Gaming Showcase Approvals</h2>
+ <label for="showcaseFilter">Filter Showcases:</label>
+<select id="showcaseFilter" onchange="loadShowcases()">
+  <option value="all">All Showcases</option>
+  <option value="pending">Pending</option>
+  <option value="approved">Approved</option>
+  <option value="rejected">Rejected</option>
+</select>
 <div id="showcases">Loading...</div>
 </div>
 
@@ -166,7 +173,13 @@ async function loadShowcases() {
 
   box.innerHTML = "";
 
-  data.forEach(showcase => {
+  const filter = document.getElementById("showcaseFilter").value;
+
+const filteredData = filter === "all"
+  ? data
+  : data.filter(showcase => showcase.approval_status === filter);
+
+filteredData.forEach(showcase => {
     const item = document.createElement("div");
     item.className = "item";
 let videoId = "";
