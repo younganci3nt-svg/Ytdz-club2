@@ -222,16 +222,21 @@ if (videoId) {
     link.target = "_blank";
     link.rel = "noopener noreferrer";
 
+    item.append(title, description, status, link);
+
+if (showcase.approval_status !== "approved") {
     const approve = document.createElement("button");
     approve.textContent = "Approve Showcase";
     approve.onclick = () => updateShowcase(showcase.id, "approved");
+    item.append(approve);
+}
 
+if (showcase.approval_status !== "rejected") {
     const reject = document.createElement("button");
     reject.textContent = "Reject Showcase";
     reject.onclick = () => updateShowcase(showcase.id, "rejected");
-
-    item.append(title, description, status, link, approve, reject);
-    box.append(item);
+    item.append(reject);
+}
   });
 }
 
